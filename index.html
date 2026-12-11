@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 智慧城市展｜大會手冊即時排版預覽與定稿系統</title>
+  <link rel="icon" type="image/png" href="assets/scse_butterfly.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/app.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
+</head>
+<body>
+  <div class="top-brand-line" aria-hidden="true"></div>
+
+  <header class="portal-header">
+    <div class="portal-header__inner">
+      <div class="portal-brand">
+        <img src="assets/scse_butterfly.png" alt="SCSE 2027" />
+        <span class="portal-brand__title">2027 智慧城市展暨淨零城市展｜大會手冊校稿預覽</span>
+        <span class="portal-brand__tag" id="modeBadge">參展商專用</span>
+      </div>
+      <div class="header-actions" id="headerActions" style="display:none;">
+        <span class="status-pill" id="statusPill"><span class="dot"></span><span id="statusLabel">載入中</span></span>
+        <button type="button" class="btn" id="btnSaveDraft">暫存草稿</button>
+        <button type="button" class="btn btn--primary" id="btnSubmitFinal">確認送出定稿</button>
+        <button type="button" class="btn" id="btnDownloadPng">下載校稿 PNG</button>
+        <button type="button" class="btn" id="btnDownloadPdf">列印 / 存成 PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-shell">
+    <!-- 系統訊息條 -->
+    <div class="alert-banner" id="globalBanner" role="status" aria-live="polite">
+      <span id="globalBannerText"></span>
+      <button type="button" class="btn" id="btnBannerAction" style="display:none;"></button>
+    </div>
+
+    <!-- 無參數或專屬碼輸入門扉（不預載任何全體名單） -->
+    <section class="gate-card" id="accessGate" style="display:none;">
+      <h2>請透過專屬校稿連結開啟</h2>
+      <p>
+        為保護參展商資料安全，本頁面不公開全體參展名單。請直接點擊展務小組寄發信件中的專屬連結，或輸入貴司登錄編號與專屬編修碼開啟編輯。
+      </p>
+      <div class="field-group">
+        <div class="field-label-row"><label for="gateSerial">登錄編號 (ID)</label></div>
+        <input type="text" id="gateSerial" placeholder="例如：0001" />
+      </div>
+      <div class="field-group">
+        <div class="field-label-row"><label for="gateToken">專屬編修碼 (Token)</label></div>
+        <input type="text" id="gateToken" placeholder="請輸入信件中之 8~12 碼編修碼" />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+        <button type="button" class="btn btn--primary" id="btnGateOpen">開啟貴司校稿頁</button>
+        <button type="button" class="btn" id="btnGateDemo">進入預覽展示模式（離線試用）</button>
+      </div>
+    </section>
+
+    <!-- 主雙欄工作區 -->
+    <section class="workspace-grid" id="workspaceGrid" style="display:none;">
+      <!-- 左欄：表單編輯區 -->
+      <div class="panel-card">
+        <h2 class="panel-title">
+          <span>參展商手冊資料填報</span>
+          <span style="font-size:12px; font-weight:500; color:#64748B;" id="localBackupState">本機自動備份待機</span>
+        </h2>
+
+        <div class="vendor-meta-strip">
+          <div><span class="lbl">登錄編號</span><strong id="metaSerial">—</strong></div>
+          <div><span class="lbl">攤位編號</span><strong id="metaBooth">待定</strong></div>
+          <div><span class="lbl">所屬領域</span><strong id="metaDomain">—</strong></div>
+        </div>
+
+        <div class="alert-banner alert-banner--warn" id="sanitizerBanner" style="margin-bottom:12px;">
+          <span id="sanitizerText">偵測到印刷字型不支援的符號或隱形字元，送印可能出現方塊亂碼。</span>
+          <button type="button" class="btn" id="btnCleanChars">一鍵清除異常字元</button>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fCompanyZh">公司中文全銜<span class="req-star">*</span></label>
+          </div>
+          <input type="text" id="fCompanyZh" placeholder="例如：中華電信股份有限公司" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fCompanyEn">公司英文全銜<span class="req-star">*</span></label>
+          </div>
+          <input type="text" id="fCompanyEn" placeholder="e.g. Chunghwa Telecom Co., Ltd." />
+        </div>
+
+        <div class="two-col-fields">
+          <div class="field-group">
+            <div class="field-label-row"><label for="fPhone">聯絡電話</label></div>
+            <input type="tel" id="fPhone" placeholder="02-2577-4249" />
+          </div>
+          <div class="field-group">
+            <div class="field-label-row"><label for="fWebsite">官方網站</label></div>
+            <input type="text" id="fWebsite" placeholder="www.example.com" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row"><label for="fVideoUrl">影片介紹連結（選填）</label></div>
+          <input type="url" id="fVideoUrl" placeholder="https://youtu.be/...（留空亦維持固定版面高度）" />
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fLogoFile">企業 Logo 圖檔（PNG / JPG / SVG，限 2MB 內）</label>
+            <button type="button" class="btn" id="btnClearLogo" style="padding:2px 8px; font-size:11.5px; display:none;">移除 Logo</button>
+          </div>
+          <div class="upload-box">
+            <input type="file" id="fLogoFile" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" />
+            <div class="upload-meta">建議使用透明背景 PNG，寬度 ≥ 1200 px（300 DPI），系統自動等比例置中不變形。</div>
+            <div id="logoFeedback"></div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fVectorFile">美編送印用向量原檔（選填：.ai / .eps / .pdf，限 8MB 內）</label>
+          </div>
+          <div class="upload-box">
+            <input type="file" id="fVectorFile" accept=".ai,.eps,.pdf" />
+            <div class="upload-meta" id="vectorFeedback">僅供展務後台存查與印刷美編使用，不影響螢幕預覽。</div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fIntroZh">機關 / 公司介紹（中文）<span class="req-star">*</span></label>
+            <span class="char-hint" id="cntIntroZh">0 字（建議約 120~250 字，以右側不超框為準）</span>
+          </div>
+          <textarea id="fIntroZh" rows="4" placeholder="請輸入中文公司或機關簡介..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fProductZh">產品介紹（中文）<span class="req-star">*</span></label>
+            <span class="char-hint" id="cntProductZh">0 字（建議約 120~250 字）</span>
+          </div>
+          <textarea id="fProductZh" rows="4" placeholder="請輸入本屆預計展出之主要產品或解決方案..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fIntroEn">ORG / Co. intro.（英文）<span class="req-star">*</span></label>
+            <span class="char-hint" id="cntIntroEn">0 words（建議約 60~120 words）</span>
+          </div>
+          <textarea id="fIntroEn" rows="4" placeholder="Enter English company/organization introduction..."></textarea>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="fProductEn">Product Summary（英文）<span class="req-star">*</span></label>
+            <span class="char-hint" id="cntProductEn">0 words（建議約 60~120 words）</span>
+          </div>
+          <textarea id="fProductEn" rows="4" placeholder="Enter English product and solution summary..."></textarea>
+        </div>
+      </div>
+
+      <!-- 右欄：嚴格隔離 <iframe> 即時排版預覽 -->
+      <div class="panel-card preview-panel">
+        <div class="preview-toolbar">
+          <h2 class="panel-title" style="margin:0; border:0; padding:0;">
+            <span>實體印刷 1:1 比例預覽（鎖定 794 × 1123 px）</span>
+          </h2>
+          <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; color:#475569;">
+            <input type="checkbox" id="chkExpandOverflow" />
+            展開查看超出文字
+          </label>
+        </div>
+
+        <div class="overflow-status-bar is-ok" id="overflowStatusBar">
+          <span id="overflowStatusText">排版檢核通過：所有文字皆安全落於印刷版心內。</span>
+          <span id="overflowPxDetail" style="font-size:12px; font-variant-numeric:tabular-nums;"></span>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-scale-shell" id="previewScaleShell">
+            <iframe
+              id="previewIframe"
+              class="preview-iframe"
+              src="preview-card.html"
+              title="2027 大會手冊即時排版預覽"
+              scrolling="no"
+            ></iframe>
+          </div>
+        </div>
+
+        <div class="footer-note">
+          <span>* 本畫面與後台正式送印使用同一套印刷版心與 Noto Sans TC 字型，螢幕不超框即確保紙本絕不多出一行。</span>
+          <span id="lastSavedLabel"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=794, initial-scale=1.0" />
+  <title>2027 智慧城市展｜大會手冊即時排版預覽卡片</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/preview-card.css" />
+</head>
+<body>
+  <div class="guidebook-page" id="guidebookPage">
+    <img src="assets/scse_butterfly.png" alt="" aria-hidden="true" class="bg-decor-topleft" />
+    <img src="assets/scse_butterfly.png" alt="" aria-hidden="true" class="bg-decor-bottomright" />
+
+    <header class="top-expo-bar">
+      <div class="booth-badge-pill" id="boothBadge">BOOTH NO. 待定</div>
+      <div class="expo-logo-lockup">
+        <img src="assets/2027_year.png" alt="2027" class="expo-year-img" />
+        <img src="assets/scse_nzce_title.png" alt="SMART CITY Summit &amp; Expo | Net Zero City Expo" class="expo-title-img" />
+        <img src="assets/scse_butterfly.png" alt="SCSE 2027" class="expo-butterfly-img" />
+      </div>
+    </header>
+
+    <main class="main-content-card" id="mainCard">
+      <div class="card-header-fixed" id="cardHeaderFixed">
+        <div class="company-header-row">
+          <div class="company-titles">
+            <h1 class="company-name-zh" id="companyNameZh">參展公司中文全銜</h1>
+            <div class="company-name-en" id="companyNameEn">Exhibitor English Name</div>
+          </div>
+          <div class="company-logo-box" id="logoBox">
+            <img id="companyLogoImg" class="company-logo-img" alt="Company Logo" style="display:none;" />
+            <div id="logoPlaceholder" class="logo-placeholder-text">企業 Logo<br />安全區</div>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <div class="contact-item">
+            <span class="contact-label">TEL</span>
+            <span class="contact-value" id="phoneVal">—</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-label">WEB</span>
+            <span class="contact-value" id="websiteVal">—</span>
+          </div>
+        </div>
+
+        <div class="action-pills-slot">
+          <span class="action-pill action-pill--map">攤位導航 Booth Map</span>
+          <span class="action-pill action-pill--video action-pill--empty" id="videoPill">影片介紹 Film Intro</span>
+          <span class="domain-chip" id="domainChip">2027 SCSE / NZCE</span>
+        </div>
+      </div>
+
+      <section class="copy-zone" id="copyZone" aria-label="中英文簡介與產品介紹">
+        <article class="section-block">
+          <h2 class="section-heading section-heading--zh">機關 / 公司介紹</h2>
+          <p class="section-text" id="introZhVal"></p>
+        </article>
+
+        <article class="section-block">
+          <h2 class="section-heading section-heading--zh">產品介紹</h2>
+          <p class="section-text" id="productZhVal"></p>
+        </article>
+
+        <article class="section-block">
+          <h2 class="section-heading section-heading--en">ORG / Co. intro.</h2>
+          <p class="section-text section-text--en" id="introEnVal"></p>
+        </article>
+
+        <article class="section-block">
+          <h2 class="section-heading section-heading--en">Product Summary</h2>
+          <p class="section-text section-text--en" id="productEnVal"></p>
+        </article>
+      </section>
+
+      <div class="overflow-veil" id="overflowVeil" aria-hidden="true">
+        <span class="overflow-badge" id="overflowBadge">已超出排版框，超出部分不會印出</span>
+      </div>
+    </main>
+
+    <footer class="card-footer-meta">
+      <span id="serialFooter">2027 智慧城市展暨淨零城市展 大會官方手冊排版預覽</span>
+      <span id="pageMeta">A4 印刷比例（794 × 1123 px）</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const SAFETY_BUFFER_PX = 12;
+      const APPROX_LINE_PX = 20.5;
+      const copyZone = document.getElementById('copyZone');
+      const mainCard = document.getElementById('mainCard');
+      const overflowBadge = document.getElementById('overflowBadge');
+      const logoImg = document.getElementById('companyLogoImg');
+      const logoBox = document.getElementById('logoBox');
+      const logoPlaceholder = document.getElementById('logoPlaceholder');
+      const videoPill = document.getElementById('videoPill');
+
+      let currentExpanded = false;
+
+      function setText(el, val, fallback) {
+        const clean = String(val || '').trim();
+        if (clean) {
+          el.textContent = clean;
+          el.classList.remove('is-placeholder');
+        } else {
+          el.textContent = fallback;
+          el.classList.add('is-placeholder');
+        }
+      }
+
+      function measureOverflow() {
+        // 必須在「未展開、未縮放之原始 DOM」量測真實框內溢位
+        const wasExpanded = document.body.classList.contains('is-expanded');
+        if (wasExpanded) {
+          document.documentElement.classList.remove('is-expanded');
+          document.body.classList.remove('is-expanded');
+        }
+
+        const clientH = copyZone.clientHeight;
+        const scrollH = copyZone.scrollHeight;
+        const clientW = copyZone.clientWidth;
+        const scrollW = copyZone.scrollWidth;
+
+        const vOverflow = Math.max(0, Math.ceil(scrollH - (clientH - SAFETY_BUFFER_PX)));
+        const hOverflow = Math.max(0, Math.ceil(scrollW - clientW));
+        const isOverflow = vOverflow > 0 || hOverflow > 1;
+        const approxLines = vOverflow > 0 ? Math.max(1, Math.ceil(vOverflow / APPROX_LINE_PX)) : 0;
+
+        if (wasExpanded) {
+          document.documentElement.classList.add('is-expanded');
+          document.body.classList.add('is-expanded');
+        }
+
+        mainCard.classList.toggle('is-overflow', isOverflow);
+        if (isOverflow) {
+          const msg = vOverflow > 0
+            ? `已超出排版框 ${vOverflow} px（約 ${approxLines} 行），超出部分不會印出`
+            : `偵測到水平超框 ${hOverflow} px（請確認長網址或長英文）`;
+          overflowBadge.textContent = msg;
+        }
+
+        const totalHeight = wasExpanded ? document.getElementById('guidebookPage').scrollHeight : 1123;
+        window.parent.postMessage({
+          type: 'PREVIEW_METRICS',
+          payload: {
+            isOverflow,
+            vOverflow,
+            hOverflow,
+            approxLines,
+            clientH,
+            scrollH,
+            expandedHeight: totalHeight,
+          }
+        }, '*');
+      }
+
+      function applyData(d) {
+        if (!d) return;
+        const booth = String(d.booth_no || '待定').trim() || '待定';
+        document.getElementById('boothBadge').textContent = `BOOTH NO. ${booth}`;
+        document.getElementById('companyNameZh').textContent = String(d.company_name_zh || '').trim() || '參展公司中文全銜';
+        document.getElementById('companyNameEn').textContent = String(d.company_name_en || '').trim() || '';
+        document.getElementById('phoneVal').textContent = String(d.phone || '').trim() || '—';
+        document.getElementById('websiteVal').textContent = String(d.website || '').trim() || '—';
+        document.getElementById('domainChip').textContent = String(d.domain || '').trim() || '2027 SCSE / NZCE';
+
+        const serial = String(d.serial_no || '').trim();
+        document.getElementById('serialFooter').textContent = serial
+          ? `2027 智慧城市展暨淨零城市展｜登錄編號 ${serial}`
+          : '2027 智慧城市展暨淨零城市展 大會官方手冊排版預覽';
+
+        const hasVideo = Boolean(String(d.video_url || '').trim());
+        videoPill.classList.toggle('action-pill--empty', !hasVideo);
+
+        setText(document.getElementById('introZhVal'), d.intro_zh, '（請於左側輸入中文機關／公司介紹）');
+        setText(document.getElementById('productZhVal'), d.product_zh, '（請於左側輸入中文產品與解決方案介紹）');
+        setText(document.getElementById('introEnVal'), d.intro_en, '(Enter English organization / company introduction on the left)');
+        setText(document.getElementById('productEnVal'), d.product_en, '(Enter English product summary on the left)');
+
+        if (d.logo_data_url) {
+          logoImg.src = d.logo_data_url;
+          logoImg.style.display = 'block';
+          logoPlaceholder.style.display = 'none';
+          logoBox.classList.add('has-logo');
+        } else {
+          logoImg.removeAttribute('src');
+          logoImg.style.display = 'none';
+          logoPlaceholder.style.display = 'block';
+          logoBox.classList.remove('has-logo');
+        }
+
+        requestAnimationFrame(measureOverflow);
+      }
+
+      // 觸發時機 ②：Logo 載入完成後重算（避免頁首高度變動未同步）
+      logoImg.addEventListener('load', () => requestAnimationFrame(measureOverflow));
+      logoImg.addEventListener('error', () => requestAnimationFrame(measureOverflow));
+
+      // 觸發時機 ③：視窗尺寸變動時重算
+      window.addEventListener('resize', () => requestAnimationFrame(measureOverflow));
+
+      // 觸發時機 ④：Web Font (Noto Sans TC + Inter) 載入完成後必重算
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => requestAnimationFrame(measureOverflow));
+      }
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data || {};
+        if (msg.type === 'RENDER_DATA') {
+          applyData(msg.payload);
+        } else if (msg.type === 'SET_EXPANDED') {
+          currentExpanded = Boolean(msg.payload);
+          document.documentElement.classList.toggle('is-expanded', currentExpanded);
+          document.body.classList.toggle('is-expanded', currentExpanded);
+          requestAnimationFrame(measureOverflow);
+        } else if (msg.type === 'TRIGGER_PRINT') {
+          const prevExp = currentExpanded;
+          document.documentElement.classList.remove('is-expanded');
+          document.body.classList.remove('is-expanded');
+          document.body.classList.add('print-mode');
+          window.print();
+          setTimeout(() => {
+            document.body.classList.remove('print-mode');
+            if (prevExp) {
+              document.documentElement.classList.add('is-expanded');
+              document.body.classList.add('is-expanded');
+            }
+          }, 400);
+        } else if (msg.type === 'RECOMPUTE') {
+          requestAnimationFrame(measureOverflow);
+        }
+      });
+
+      window.parent.postMessage({ type: 'PREVIEW_READY' }, '*');
+    })();
+  </script>
+</body>
+</html>

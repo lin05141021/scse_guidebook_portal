@@ -1,0 +1,499 @@
+/* ============================================================================
+   preview-card.css — 2027 SCSE 大會手冊「前後台共用」獨立印刷版心樣式表
+   ----------------------------------------------------------------------------
+   ★ 嚴格遵守 2026-12-11 規格：
+     1. 完整 CSS Reset，放於 <iframe> 徹底隔絕外層 UI 框架樣式干擾。
+     2. 畫布嚴格鎖死固定印刷像素尺寸 width: 794px; height: 1123px（A4 比例，禁用 % / max-width）。
+     3. 統一載入 Noto Sans TC + Inter，設定 -webkit-text-size-adjust: 100%。
+     4. Logo 外框安全區 flex-shrink: 0 + object-fit: contain，絕不變形。
+     5. .copy-zone 設 flex: 1; min-height: 0; overflow: hidden（禁用 overflow: auto 捲軸）。
+     6. .print-mode / @media print 去除螢幕圓角、陰影與安全虛線，供後台全向量 PDF 送印共用。
+   ============================================================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 794px;
+  height: 1123px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #FFFFFF;
+  color: #1E293B;
+  font-family: "Noto Sans TC", "Inter", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  font-size: 13.5px;
+  line-height: 1.55;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 輔助檢視：當外層開啟「展開查看超出文字」時，允許頁尾延伸顯示被裁切部分 */
+body.is-expanded,
+html.is-expanded {
+  height: auto;
+  min-height: 1123px;
+  overflow: visible;
+}
+
+/* 鎖死 A4 固定像素版心畫布（794 × 1123 px @ 96dpi ≈ 210 × 297 mm） */
+.guidebook-page {
+  width: 794px;
+  height: 1123px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 32px 30px 32px;
+  background:
+    radial-gradient(circle at 12% 10%, rgba(125, 211, 252, 0.48) 0%, transparent 40%),
+    radial-gradient(circle at 92% 14%, rgba(167, 243, 208, 0.44) 0%, transparent 38%),
+    radial-gradient(circle at 8% 88%, rgba(186, 230, 253, 0.52) 0%, transparent 45%),
+    radial-gradient(circle at 90% 90%, rgba(110, 231, 183, 0.42) 0%, transparent 42%),
+    linear-gradient(155deg, #D5F3FF 0%, #E6F8FF 32%, #EAFBF6 68%, #D8F5EC 100%);
+  border-radius: 14px;
+  border: 1px solid rgba(147, 197, 253, 0.55);
+}
+
+body.is-expanded .guidebook-page {
+  height: auto;
+  min-height: 1123px;
+  overflow: visible;
+}
+
+/* 裝飾雙翼底圖 */
+.bg-decor-topleft {
+  position: absolute;
+  top: -78px;
+  left: -34px;
+  width: 245px;
+  height: auto;
+  transform: rotate(10deg);
+  opacity: 0.88;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bg-decor-bottomright {
+  position: absolute;
+  bottom: -95px;
+  right: -52px;
+  width: 270px;
+  height: auto;
+  transform: rotate(-16deg);
+  opacity: 0.38;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* 1. 頂部大會識別列（固定高度不縮放） */
+.top-expo-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  height: 54px;
+  margin-bottom: 14px;
+}
+
+.booth-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1.5px solid #FFFFFF;
+  color: #1E3A8A;
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  padding: 7px 18px;
+  border-radius: 9999px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+  white-space: nowrap;
+}
+
+.expo-logo-lockup {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.expo-year-img {
+  height: 34px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.expo-title-img {
+  height: 44px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+.expo-butterfly-img {
+  height: 46px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+
+/* 2. 主資訊白底卡片（撐滿頁高並將剩餘高度交給 .copy-zone） */
+.main-content-card {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.97);
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  box-shadow: 0 6px 22px rgba(15, 23, 42, 0.06);
+  padding: 24px 28px 22px 28px;
+  overflow: hidden;
+}
+
+body.is-expanded .main-content-card {
+  overflow: visible;
+}
+
+/* 卡片上半固定區：公司名稱 + Logo + 聯絡資訊 + 功能標籤列 */
+.card-header-fixed {
+  flex-shrink: 0;
+}
+
+.company-header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 12px;
+}
+
+.company-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.company-name-zh {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1D4ED8;
+  letter-spacing: 0.4px;
+  line-height: 1.28;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.company-name-en {
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #2563EB;
+  margin-top: 4px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* Logo 安全區：嚴格鎖定矩形外框，絕不同時寫死圖片寬高 */
+.company-logo-box {
+  flex-shrink: 0;
+  width: 112px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.company-logo-box.has-logo {
+  border-color: transparent;
+  background: transparent;
+  padding: 2px;
+}
+
+.company-logo-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.logo-placeholder-text {
+  font-size: 11.5px;
+  color: #94A3B8;
+  text-align: center;
+  line-height: 1.35;
+}
+
+/* 聯絡列（電話與網址，長網址自動斷行） */
+.contact-row {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  padding-bottom: 12px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #E2E8F0;
+  font-size: 13px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+.contact-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.contact-label {
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.contact-value {
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  color: #0F172A;
+  overflow-wrap: anywhere;
+}
+
+/* 選填功能列：固定高度佔位（即使無影片連結也維持固定高度，確保內文區高度恆定） */
+.action-pills-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 36px;
+  margin-bottom: 14px;
+}
+
+.action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.action-pill--map {
+  background: #EFF6FF;
+  color: #1D4ED8;
+  border: 1px solid #BFDBFE;
+}
+
+.action-pill--video {
+  background: #ECFDF5;
+  color: #047857;
+  border: 1px solid #A7F3D0;
+}
+
+.action-pill--empty {
+  visibility: hidden;
+}
+
+.domain-chip {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #46237F;
+  background: #F3EEF9;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+/* 3. 四段內文容器（核心溢位檢測區：嚴禁使用 overflow: auto） */
+.copy-zone {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding-bottom: 12px; /* 預留 12px 安全緩衝區 */
+}
+
+body.is-expanded .copy-zone {
+  overflow: visible;
+}
+
+.section-block {
+  display: block;
+}
+
+.section-heading {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+
+.section-heading--zh {
+  color: #1E3A8A;
+  border-bottom: 2px solid #2563EB;
+}
+
+.section-heading--en {
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  color: #065F46;
+  border-bottom: 2px solid #059669;
+}
+
+.section-text {
+  font-size: 13.2px;
+  line-height: 1.56;
+  color: #1E293B;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-align: justify;
+}
+
+.section-text--en {
+  font-family: "Inter", "Noto Sans TC", sans-serif;
+  font-size: 12.6px;
+  line-height: 1.52;
+  color: #334155;
+  text-align: left;
+}
+
+.section-text.is-placeholder {
+  color: #94A3B8;
+  font-style: italic;
+}
+
+/* 溢位紅色警戒線與底部半透明遮罩（僅於螢幕預覽溢位時顯現） */
+.overflow-veil {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0) 0%, rgba(220, 38, 38, 0.22) 100%);
+  border-bottom: 3px solid #DC2626;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.overflow-badge {
+  position: absolute;
+  right: 12px;
+  bottom: 6px;
+  background: #DC2626;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.2px;
+}
+
+.main-content-card.is-overflow {
+  border-color: #DC2626;
+}
+
+.main-content-card.is-overflow .overflow-veil {
+  display: block;
+}
+
+body.is-expanded .overflow-veil {
+  display: none;
+}
+
+/* 頁尾頁碼／出血識別列 */
+.card-footer-meta {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  font-size: 11px;
+  color: #64748B;
+  position: relative;
+  z-index: 3;
+}
+
+/* 正式印刷模式與 @media print：移除圓角、陰影與安全虛線 */
+body.print-mode .guidebook-page,
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+  }
+  .guidebook-page {
+    border-radius: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .main-content-card {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+  }
+  .company-logo-box {
+    border: none !important;
+    background: transparent !important;
+  }
+  .overflow-veil {
+    display: none !important;
+  }
+}
+
+body.print-mode .guidebook-page {
+  border-radius: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+body.print-mode .main-content-card {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid #CBD5E1 !important;
+}
+
+body.print-mode .company-logo-box {
+  border: none !important;
+  background: transparent !important;
+}
+
+body.print-mode .overflow-veil {
+  display: none !important;
+}

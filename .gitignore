@@ -1,0 +1,6 @@
+# Local config / temporary files
+.DS_Store
+Thumbs.db
+*.log
+config.local.js
+gas/.clasp.json
